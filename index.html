@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ONDAS — The Screenwriter's Editor </title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,500;1,600;1,700&family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  :root {
+    --bg: #030303;
+    --bg-soft: #0a0a0a;
+    --white: #fefaf5;
+    --white-dim: rgba(254, 250, 245, 0.75);
+    --white-faint: rgba(254, 250, 245, 0.12);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-border-light: rgba(255, 255, 255, 0.18);
+    --accent: #d9c6b0;
+    --accent-glow: rgba(217, 198, 176, 0.25);
+    --mono: #9a958c;
+    --green-soft: #b8d4aa;
+    --radius-xl: 70px;
+    --radius-lg: 42px;
+    --radius-md: 28px;
+    --radius-sm: 20px;
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --glass-bg: rgba(20, 20, 22, 0.45);
+    --glass-bg-light: rgba(30, 30, 35, 0.55);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--white);
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.4;
+    cursor: default;
+  }
+
+  ::selection {
+  background: rgba(217, 198, 176, 0.35);
+  color: #c8b89a;
+}
+
+.a2 {
+  color: inherit;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(217, 198, 176, 0.3);
+  transition: border-color 0.2s;
+}
+
+.a2:hover {
+  border-color: var(--accent);
+}
+
+  .floating-orb {
+    position: fixed;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(217, 198, 176, 0.2), rgba(217, 198, 176, 0.02));
+    filter: blur(70px);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .orb-1 {
+    width: 55vw;
+    height: 55vw;
+    top: -20vh;
+    right: -15vw;
+    background: radial-gradient(circle, rgba(200, 180, 150, 0.2), transparent);
+  }
+  .orb-2 {
+    width: 70vh;
+    height: 70vh;
+    bottom: -10vh;
+    left: -20vw;
+    background: radial-gradient(circle, rgba(160, 140, 115, 0.15), transparent);
+  }
+  .orb-3 {
+    width: 40vw;
+    height: 40vw;
+    bottom: 30vh;
+    right: 10vw;
+    background: radial-gradient(circle, rgba(210, 190, 165, 0.1), transparent);
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.045'/%3E%3C/svg%3E");
+    background-size: 280px;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.4;
+  }
+
+  .glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-lg);
+  }
+
+  nav {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 28px;
+    z-index: 200;
+    background: rgba(3, 3, 3, 0.6);
+    backdrop-filter: blur(6px);
+    border-radius: 80px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    transition: all 0.4s ease;
+  }
+
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    text-decoration: none;
+    background: linear-gradient(135deg, #fff, #e0d6ca);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 42px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--white-dim);
+    text-decoration: none;
+    transition: 0.25s;
+  }
+
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: rgba(255,255,245,0.95);
+    border: none;
+    padding: 8px 26px;
+    border-radius: 70px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: #0a0a0a;
+    font-family: 'Inter', monospace;
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+
+  .nav-cta:hover { background: var(--accent); transform: scale(0.97); }
+
+  #hero {
+    position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    overflow: hidden;
+  }
+  #hero-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 12;
+    padding: 0 48px 80px;
+  }
+  .hero-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--mono);
+    margin-bottom: 24px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .hero-title .line {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: clamp(5rem, 13vw, 12rem);
+    line-height: 0.86;
+    letter-spacing: -0.02em;
+    transform: translateY(110%);
+    transition: transform 1.1s var(--ease-out-expo);
+  }
+  .hero-title .line.visible { transform: translateY(0); }
+  .hero-title .line:nth-child(2) {
+    font-style: italic;
+    font-weight: 400;
+    font-size: 0.45em;
+    color: var(--accent);
+    margin-left: 0.2em;
+  }
+  .hero-sub {
+    margin-top: 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 28px;
+  }
+  .hero-desc {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.7;
+    color: var(--white-dim);
+    max-width: 380px;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s 0.5s var(--ease-out-expo);
+  }
+  .hero-desc.visible { opacity: 1; transform: translateY(0);}
+  .hero-cta-wrap {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 1s 0.65s var(--ease-out-expo);
+  }
+  .hero-cta-wrap.visible { opacity: 1; transform: translateY(0);}
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255,255,245,0.08);
+    backdrop-filter: blur(28px);
+    border: 1px solid rgba(255,255,245,0.2);
+    border-radius: 70px;
+    transition: 0.3s;
+    text-decoration: none;
+  }
+  .btn-primary:hover {
+    border-color: rgba(255,255,245,0.5);
+    background: rgba(255,255,245,0.15);
+    transform: scale(0.98);
+  }
+  .btn-primary-label {
+    padding: 14px 28px 14px 30px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .btn-primary-arrow {
+    width: 44px;
+    height: 44px;
+    background: var(--white);
+    border-radius: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 5px;
+    transition: 0.3s;
+  }
+  .btn-primary:hover .btn-primary-arrow { background: var(--accent); }
+  .btn-primary-arrow svg { width: 18px; fill: none; stroke: #030303; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .hero-note {
+    font-size: 0.6rem;
+    font-family: monospace;
+    color: var(--mono);
+    margin-top: 12px;
+    display: block;
+    text-align: right;
+  }
+
+  .marquee-wrap {
+    background: rgba(15, 15, 18, 0.5);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--glass-border);
+    border-bottom: 1px solid var(--glass-border);
+    overflow: hidden;
+    padding: 18px 0;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 64px;
+    animation: marquee 26s linear infinite;
+    width: max-content;
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-item {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--mono);
+    white-space: nowrap;
+    display: flex;
+    gap: 64px;
+  }
+  .marquee-item::after { content: "⚬"; margin-left: 64px; opacity: 0.5; }
+
+  .reveal { opacity: 0; transform: translateY(35px); transition: all 2.0s var(--ease-out-expo); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  #about {
+    padding: 140px 48px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+  }
+  .about-label { font-size: 0.6rem; letter-spacing: 0.28em; color: var(--mono); margin-bottom: 40px; text-transform: uppercase; }
+  .about-headline { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 4.5vw, 4.5rem); font-weight: 500; line-height: 1.1; font-style: italic; }
+  .about-body { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; line-height: 1.9; color: var(--white-dim); margin-bottom: 32px; }
+  .about-stat-row {
+    display: flex;
+    gap: 48px;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--glass-border);
+  }
+  .stat-number { font-family: 'Playfair Display', serif; font-size: 3rem; font-weight: 700; color: var(--white); }
+  .stat-label { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--mono); margin-top: 8px; text-transform: uppercase; }
+
+  #features {
+    padding: 0 48px 140px;
+  }
+  .features-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 60px;
+    border-top: 1px solid var(--glass-border);
+    padding-top: 48px;
+  }
+  .features-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 3.5rem); font-weight: 500; }
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 100px;
+  }
+  .feature-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    border-radius: 55px;
+    padding: 44px 36px;
+    transition: all 0.6s ease;
+  }
+  .feature-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(255,255,245,0.2);
+    background: rgba(30, 30, 36, 0.6);
+  }
+  .feature-card-large {
+    grid-column: span 2;
+    display: grid;
+    grid-template-columns: 2fr 2fr;
+    padding: 0;
+    overflow: hidden;
+  }
+  .feature-card-large .feature-inner { padding: 44px 36px; }
+  .feature-card-large .feature-visual {
+    background: rgba(0,0,0,0.2);
+    border-left: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .feature-num { font-size: 0.6rem; letter-spacing: 0.2em; color: var(--mono); margin-bottom: 28px; font-family: monospace; }
+  .feature-icon {
+    width: 48px; height: 48px;
+    border-radius: 28px;
+    background: rgba(255,255,245,0.05);
+    border: 1px solid var(--glass-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 28px;
+  }
+
+  .feature-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 500; margin-bottom: 16px; }
+  .feature-desc { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; line-height: 1.8; color: var(--mono); }
+
+  #cta-banner {
+    margin: 0 48px 100px;
+    background: var(--glass-bg-light);
+    backdrop-filter: blur(32px);
+    border: 1px solid var(--glass-border-light);
+    border-radius: var(--radius-xl);
+    padding: 88px 72px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 48px;
+  }
+  .cta-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 5vw, 4.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .cta-headline em { font-style: italic; color: var(--accent); font-weight: 500; }
+  .cta-sub { font-family: monospace; font-size: 0.75rem; line-height: 1.7; color: var(--white-dim); max-width: 300px; text-align: right; }
+
+  #workflow {
+    padding: 40px 48px 140px;
+  }
+  .workflow-title { font-family: 'Playfair Display', serif; font-size: clamp(2.8rem, 5vw, 5rem); font-weight: 800; line-height: 1; max-width: 700px; margin-top: 24px; }
+  .workflow-steps {
+    margin-top: 64px;
+  }
+  .workflow-step {
+    display: grid;
+    grid-template-columns: 100px 1fr 1.2fr;
+    gap: 40px;
+    align-items: center;
+    padding: 36px 32px;
+    border-radius: 80px;
+    transition: all 0.35s;
+    margin-bottom: 8px;
+    cursor: pointer;
+  }
+  .workflow-step:hover {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,245,0.1);
+    transform: scale(1.01);
+  }
+  .step-num { font-family: monospace; font-size: 0.75rem; color: var(--accent); letter-spacing: 0.1em; }
+  .step-name { font-family: 'Playfair Display', serif; font-size: 1.7rem; font-weight: 500; }
+  .step-desc { font-family: monospace; font-size: 0.7rem; line-height: 1.7; color: var(--mono); }
+
+  #compare {
+    padding: 0 48px 140px;
+  }
+  .compare-header { text-align: center; margin-bottom: 56px; }
+  .compare-title { font-family: 'Playfair Display', serif; font-size: clamp(2rem, 3.5vw, 3.5rem); font-style: italic; }
+  .compare-sub { font-size: 0.7rem; color: var(--mono); margin-top: 12px; }
+  .compare-table-wrapper {
+    border-radius: 60px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--glass-border);
+    overflow-x: auto;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 60px;
+    overflow: hidden;
+  }
+  .compare-table th, .compare-table td {
+    padding: 20px 28px;
+    text-align: left;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    border-bottom: 1px solid rgba(255,255,245,0.05);
+  }
+  .compare-table th {
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--mono);
+  }
+  .compare-table .ondas-col {
+    background: rgba(217, 198, 176, 0.12);
+    color: var(--white);
+    font-weight: 500;
+  }
+  .check { color: var(--green-soft); font-weight: 600; }
+  .cross { color: rgba(255,255,245,0.25); }
+
+  footer {
+    border-top: 1px solid var(--glass-border);
+    padding: 80px 48px 48px;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 48px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(8px);
+  }
+  .footer-logo { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; display: block; margin-bottom: 16px; }
+  .footer-tagline { font-family: monospace; font-size: 0.7rem; line-height: 1.5; color: var(--mono); }
+  .footer-col-title { font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 28px; color: var(--mono); }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .footer-links a { font-size: 0.7rem; color: var(--white-dim); text-decoration: none; transition: 0.2s; }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--glass-border);
+    padding-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+    font-size: 0.6rem;
+    color: var(--mono);
+  }
+
+  @media (max-width: 1000px) {
+    .features-grid { grid-template-columns: 1fr; }
+    .feature-card-large { grid-column: span 1; display: block; }
+    #about { grid-template-columns: 1fr; gap: 40px; }
+    .workflow-step { grid-template-columns: 1fr; gap: 12px; text-align: left; border-radius: 48px; }
+    footer { grid-template-columns: 1fr 1fr; gap: 40px; }
+    .hero-content { padding: 0 28px 60px; }
+  }
+  @media (max-width: 640px) {
+    .nav-links { display: none; }
+    nav { justify-content: space-between; padding: 8px 20px; }
+    #cta-banner { flex-direction: column; text-align: center; padding: 48px 32px; }
+    .cta-sub { text-align: center; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="floating-orb orb-1"></div>
+<div class="floating-orb orb-2"></div>
+<div class="floating-orb orb-3"></div>
+
+<nav>
+  <a href="#" class="nav-logo">ONDAS</a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#workflow">How it works</a></li>
+  </ul>
+  <button class="nav-cta">Start</button>
+</nav>
+
+<section id="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <h1 class="hero-title">
+      <span class="line" id="line1">ONDAS</span>
+      <span class="line" id="line3">where stories breathe.</span>
+    </h1>
+    <div class="hero-sub">
+      <p class="hero-desc" id="hero-desc">A screenwriting editor. No installs, no friction, no cost. A blank page and whatever story you’ve been putting off.</p>
+      <div class="hero-cta-wrap" id="hero-cta">
+        <a href="#" class="btn-primary">
+          <span class="btn-primary-label">Start writing</span>
+          <span class="btn-primary-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="about-stat-row reveal reveal-delay-2"></div>
+  <div>
+    <p class="about-label reveal">§ about</p>
+    <h2 class="about-headline reveal reveal-delay-1">Distraction is the enemy.<br>Clarity is the weapon.</h2>
+  </div>
+  <div class="about-right">
+    <p class="about-body reveal">ONDAS™ was built by <a class="a2" href="https://macy-veil.github.io/portfolio/">Macy Veil</a> — a screenwriter who spent too many years fighting his own tools. Final Draft crashed mid-draft. Subscription fees kept climbing. He wanted something that just worked, looked right, and stayed out of his way. So he built it himself.</p>
+    <p class="about-body reveal reveal-delay-1">It runs in your browser. Open a script and start writing. Fountain syntax handles formatting as you go. When you’re done, export to PDF, Final Draft, or plain Fountain. Whatever your production needs.</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="features-header">
+    <h2 class="features-title reveal">What it does</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card reveal">
+      <div class="feature-num">01</div>
+      <div class="feature-icon"><svg width="20" viewBox="0 0 24 24" stroke="var(--white-dim)" fill="none"><path d="M4 7L4 4 20 4 20 7M9 20L15 20M12 4L12 20" stroke="currentColor"/></svg></div>
+      <h3 class="feature-name">Shortcut-driven syntax</h3>
+      <p class="feature-desc">Two quotes, four letters, and the formatting just happens.<br><br>""char, ""pars, ""dial, ""actl, ""slug, ""trans — every element of the screenplay has a code.<br><br>Scene headings, page breaks, dialogue, transitions. All of it, without leaving the keyboard. If you’ve ever used Vim, you’ll feel it.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-num">02</div>
+      <div class="feature-icon"><svg width="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <h3 class="feature-name">Focus mode</h3>
+      <p class="feature-desc">One keystroke and everything else disappears. Just the text, centered on the page. No panels, no menus, no cortisol.</p>
+    </div>
+    <div class="feature-card reveal reveal-delay-1">
+      <div class="feature-num">03</div>
+      <div class="feature-icon"><svg width="20" viewBox="0 0 24 24" stroke="currentColor"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <h3 class="feature-name">Notes & revisions</h3>
+      <p class="feature-desc">Leave margin notes without cluttering the script. Color-code revision rounds the way productions actually do. Blue pages, pink pages, yellow. Add images too, if you’re Fargeat. Everything is customizable.</p>
+    </div>
+    <div class="feature-card feature-card-large reveal reveal-delay-2">
+      <div class="feature-inner">
+        <div class="feature-num">04</div>
+        <div class="feature-icon"><svg width="20" viewBox="0 0 24 24" stroke="currentColor"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+        <h3 class="feature-name">Beat board & outlining</h3>
+        <p class="feature-desc">A canvas where your scenes live as cards. Arrange them however your brain needs. By act, by thread, scattered across the board. When a scene is ready, drag it into the script. Rearrange on the canvas and the script rearranges with it.<br><br>Good for finding structure before you’ve written a single line.</p></div>
+        </div>
+    <div class="feature-card reveal reveal-delay-2"><div class="feature-num">05</div><div class="feature-icon"><svg width="20" viewBox="0 0 24 24" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div><h3 class="feature-name">PDF, FDX, Fountain, TXT</h3><p class="feature-desc">When it’s ready, export to whatever your producer or collaborator needs. Formatted exactly as the industry expects.</p></div>
+    <div class="feature-card reveal reveal-delay-3"><div class="feature-num">06</div><div class="feature-icon"><svg width="20" viewBox="0 0 24 24" stroke="currentColor"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/></svg></div><h3 class="feature-name">Runs in your browser</h3><p class="feature-desc">Chrome, Brave, Safari. Works in all of them. No download, no update prompts. Your scripts are saved locally and in the cloud, so they’re there when you come back.</p></div>
+  </div>
+</section>
+
+<div id="cta-banner" class="reveal">
+  <div><p class="about-label" style="margin-bottom: 15px;" >§ sit down and write</p><h2 class="cta-headline"><br>Write the <em>story</em><br>only you can tell.</h2></div>
+
+  <a href="#" class="btn-primary" style="margin-top: 15px; float: right;"><span class="btn-primary-label">Start writing — it’s free</span><span class="btn-primary-arrow"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></span></a></div>
+
+<section id="workflow">
+  <div><p class="about-label reveal">§ how it works</p><h2 class="workflow-title reveal reveal-delay-1">From blank page to Fade Out.</h2></div>
+  <div class="workflow-steps">
+    <div class="workflow-step reveal"><span class="step-num">01</span><h3 class="step-name">Start</h3><p class="step-desc">Open and begin writing. No setup, no preferences. You’re on the page in seconds. Sign in to keep your work in sync.</p></div>
+    <div class="workflow-step reveal"><span class="step-num">02</span><h3 class="step-name">Write</h3><p class="step-desc">Use the shortcut system to format as you go.<br><code>""char</code>, <code>""dial</code>, <code>""actl</code> — the structure builds itself while you think about the story.</p></div>
+    <div class="workflow-step reveal"><span class="step-num">03</span><h3 class="step-name">Revise</h3><p class="step-desc">Open the beat board, rearrange, add notes, color the revision rounds. Rewrite as many times as the script needs.</p></div>
+    <div class="workflow-step reveal"><span class="step-num">04</span><h3 class="step-name">Customize</h3><p class="step-desc">Background, fonts, regional formatting, and more. Customize everything manually, or let ONDAS do it. The theme shifts automatically based on your typing speed. Stay in the mood.</p></div>
+    <div class="workflow-step reveal"><span class="step-num">05</span><h3 class="step-name">Import & export</h3><p class="step-desc">PDF, FDX, Fountain. Bring in an existing script or send it out to your producer, your agent, or just your drawer.</p></div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="compare-header">
+    <h2 class="compare-title reveal">Built different.</h2>
+    <p class="compare-sub reveal">
+      Final Draft costs $249. WriterSolo wants a subscription. ONDAS just want you to write.
+    </p>
+  </div>
+
+  <div class="compare-table-wrapper reveal">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th class="ondas-col">ONDAS</th>
+          <th>Final Draft</th>
+          <th>WriterSolo</th>
+        </tr>
+      </thead>
+      <tbody>
+
+        <tr>
+          <td>Pricing</td>
+          <td class="ondas-col"><span class="check">✓ Free</span></td>
+          <td><span class="cross">✗ $249+</span></td>
+          <td><span class="cross">✗ Freemium</span></td>
+        </tr>
+
+        <tr>
+          <td>Platform</td>
+          <td class="ondas-col"><span class="check">✓ Web (any device)</span></td>
+          <td><span class="check">✓ Desktop</span></td>
+          <td><span class="check">✓ Web</span></td>
+        </tr>
+
+        <tr>
+          <td>Account</td>
+          <td class="ondas-col"><span class="check">✓ Optional</span></td>
+          <td><span class="cross">✗ License required</span></td>
+          <td><span class="check">✓ Required</span></td>
+        </tr>
+
+        <tr>
+          <td>Focus mode</td>
+          <td class="ondas-col"><span class="check">✓</span></td>
+          <td><span class="cross">✗</span></td>
+          <td><span class="cross">✗</span></td>
+        </tr>
+
+        <tr>
+          <td>Customization</td>
+          <td class="ondas-col"><span class="check">✓ (fully)</span></td>
+          <td><span class="cross">✗</span></td>
+          <td><span class="cross">✗</span></td>
+        </tr>
+        
+        <tr>
+          <td>Shortcuts</td>
+          <td class="ondas-col"><span class="check">✓ Keyboard-first</span></td>
+          <td><span class="cross">✗</span></td>
+          <td><span class="cross">✗</span></td>
+        </tr>
+
+        <tr>
+          <td>Beat board</td>
+          <td class="ondas-col"><span class="check">✓ Visual & synced</span></td>
+          <td><span class="check">✓ Basic</span></td>
+          <td><span class="cross">✗ Limited</span></td>
+        </tr>
+
+        <tr>
+          <td>Import & Export</td>
+          <td class="ondas-col"><span class="check">✓ Fountain, FDX, PDF</span></td>
+          <td><span class="check">✓</span></td>
+          <td><span class="check">✓</span></td>
+        </tr>
+
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<footer>
+  <div><span class="footer-logo">ONDAS</span><p class="footer-tagline">Built by a writer, for writers.<br>
+Free, moldable, and yours.</p></div>
+
+  <div><p class="footer-col-title">Explore</p><ul class="footer-links"><li><a href="#">Features</a></li><li><a href="#">Roadmap</a></li></ul></div>
+
+<div><p class="footer-col-title">Resources</p><ul class="footer-links"><li><a href="#">Shortcut reference</a></li><li><a href="#">Getting started</a></li></ul></div>
+
+<div><p class="footer-col-title">Community</p><ul class="footer-links"><li><a href="#">Discord</a></li><li><a href="https://x.com/ondas_software">X</a></li></ul></div>
+
+<div><p class="footer-col-title">Support</p><ul class="footer-links"><li><a href="#">Suggest a feature</a></li><li><a href="#">Contact</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms of Service</a></li></ul></div>
+
+  <div class="footer-bottom"><span>© 2026 ONDAS™ — made by Macy Veil</span><span>v1.0 · beta</span></div>
+</footer>
+
+<script>
+  const canvas = document.getElementById('hero-canvas');
+  const ctx = canvas.getContext('2d');
+  let width, height, t = 0;
+
+  function resizeCanvas() {
+    width = canvas.width = canvas.offsetWidth;
+    height = canvas.height = canvas.offsetHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  function drawWave() {
+    if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    t += 0.005;
+    const particles = 140;
+    for (let i = 0; i < particles; i++) {
+      const px = (i / particles) * width;
+      const yBase = height * 0.48;
+      const waveY = yBase + Math.sin(px * 0.007 + t) * 70 + Math.sin(px * 0.015 - t * 0.5) * 32;
+      const intensity = 0.3 + 0.5 * Math.sin(px * 0.005 + t);
+      ctx.beginPath();
+      ctx.arc(px, waveY + Math.sin(i * 0.2 + t) * 6, 1.5 + intensity * 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240, 235, 225, ${0.06 + intensity * 0.2})`;
+      ctx.fill();
+    }
+    ctx.beginPath();
+    for (let x = 0; x <= width; x += 4) {
+      const y = height * 0.48 + Math.sin(x * 0.007 + t) * 70 + Math.sin(x * 0.015 - t * 0.5) * 32;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(217, 198, 176, 0.45)';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+    requestAnimationFrame(drawWave);
+  }
+  drawWave();
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('line1')?.classList.add('visible');
+      document.getElementById('line2')?.classList.add('visible');
+    }, 180);
+    setTimeout(() => {
+      document.getElementById('hero-desc')?.classList.add('visible');
+      document.getElementById('hero-cta')?.classList.add('visible');
+    }, 550);
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+  }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  const navEl = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) navEl.style.background = 'rgba(3, 3, 3, 0.8)';
+    else navEl.style.background = 'rgba(3, 3, 3, 0.6)';
+  });
+</script>
+</body>
+</html>
